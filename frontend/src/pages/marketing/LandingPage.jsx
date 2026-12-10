@@ -148,24 +148,24 @@ function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-30 transition-all duration-300 ${
+      className={`sticky top-0 z-30 transition-all duration-300 border-b border-border ${
         scrolled
-          ? "border-b border-white/10 bg-[#00383C]/95 text-white shadow-md backdrop-blur-md"
-          : "bg-[#00383C] text-white border-b border-white/10"
+          ? "bg-white/95 text-ink shadow-sm backdrop-blur-md"
+          : "bg-white text-ink"
       }`}
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#006766] text-white shadow-sm border border-white/20">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-white shadow-xs">
             <Activity size={18} />
           </div>
-          <span className="font-display text-lg font-bold tracking-tight text-white">DiabetesCare</span>
+          <span className="font-display text-lg font-bold tracking-tight text-ink">DiabetesCare</span>
         </div>
 
-        <nav className="hidden items-center gap-8 font-body text-sm font-medium text-[#A2C0C2] md:flex">
-          <a href="#" className="py-1 text-white hover:text-white font-semibold transition-colors">Home</a>
+        <nav className="hidden items-center gap-8 font-body text-sm font-medium text-muted md:flex">
+          <a href="#" className="py-1 text-ink hover:text-primary font-semibold transition-colors">Home</a>
           {links.map((link) => (
-            <a key={link.href} href={link.href} className="py-1 hover:text-white transition-colors">
+            <a key={link.href} href={link.href} className="py-1 hover:text-primary transition-colors">
               {link.label}
             </a>
           ))}
@@ -174,25 +174,25 @@ function Navbar() {
         {user ? (
           <Link
             to={HOME_PATH_BY_ROLE[user.role] || "/login"}
-            className="hidden items-center gap-1.5 rounded-xl bg-[#006766] px-4 py-2.5 font-display text-sm font-semibold text-white transition-all hover:bg-[#005252] shadow-sm hover:shadow md:inline-flex"
+            className="hidden items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 font-display text-sm font-semibold text-white transition-all hover:bg-primary-dark shadow-xs hover:shadow md:inline-flex"
           >
             Go to Dashboard <ArrowRight size={14} />
           </Link>
         ) : (
           <div className="hidden items-center gap-3 md:flex">
-            <Link to="/login" className="font-body text-sm font-medium text-[#A2C0C2] hover:text-white transition-colors px-2 py-1">
+            <Link to="/login" className="font-body text-sm font-medium text-muted hover:text-ink transition-colors px-2 py-1">
               Log in
             </Link>
             <Link
               to="/register"
-              className="rounded-xl bg-[#006766] px-4 py-2.5 font-display text-sm font-semibold text-white transition-all hover:bg-[#005252] shadow-sm hover:shadow"
+              className="rounded-xl bg-primary px-4 py-2.5 font-display text-sm font-semibold text-white transition-all hover:bg-primary-dark shadow-xs hover:shadow"
             >
               Create account
             </Link>
           </div>
         )}
 
-        <button className="md:hidden text-white" onClick={() => setMobileOpen((v) => !v)} aria-label="Toggle menu">
+        <button className="md:hidden text-ink" onClick={() => setMobileOpen((v) => !v)} aria-label="Toggle menu">
           {mobileOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
       </div>
@@ -202,20 +202,20 @@ function Navbar() {
           initial={{ height: 0, opacity: 0 }}
           animate={{ height: "auto", opacity: 1 }}
           exit={{ height: 0, opacity: 0 }}
-          className="border-t border-white/10 bg-[#002B2E] px-6 py-4 md:hidden"
+          className="border-t border-border bg-white px-6 py-4 md:hidden"
         >
           <div className="flex flex-col gap-3 font-body text-sm">
-            <a href="#" onClick={() => setMobileOpen(false)} className="text-white font-semibold">Home</a>
+            <a href="#" onClick={() => setMobileOpen(false)} className="text-ink font-semibold">Home</a>
             {links.map((link) => (
-              <a key={link.href} href={link.href} onClick={() => setMobileOpen(false)} className="text-[#A2C0C2] hover:text-white">
+              <a key={link.href} href={link.href} onClick={() => setMobileOpen(false)} className="text-muted hover:text-primary">
                 {link.label}
               </a>
             ))}
             <div className="mt-2 flex gap-3">
-              <Link to="/login" className="flex-1 rounded-lg border border-white/20 py-2 text-center font-medium text-white">
+              <Link to="/login" className="flex-1 rounded-lg border border-border py-2 text-center font-medium text-ink hover:bg-bg">
                 Log in
               </Link>
-              <Link to="/register" className="flex-1 rounded-lg bg-[#006766] py-2 text-center font-semibold text-white">
+              <Link to="/register" className="flex-1 rounded-lg bg-primary py-2 text-center font-semibold text-white hover:bg-primary-dark">
                 Create account
               </Link>
             </div>
