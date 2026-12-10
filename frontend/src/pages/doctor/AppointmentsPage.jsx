@@ -230,7 +230,7 @@ function CalendarWidget() {
   );
 }
 
-function NewAppointmentModal({ onClose, onCreated }) {
+export function NewAppointmentModal({ onClose, onCreated }) {
   const [patients, setPatients] = useState([]);
   const [form, setForm] = useState({
     patientId: "", scheduledAt: "", type: "Follow-up", purpose: "", mode: "IN_CLINIC",
