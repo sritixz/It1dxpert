@@ -5,18 +5,52 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity, ClipboardList, LineChart, Pill, Award, Users,
   ShieldCheck, Building2, ArrowRight, Flame, Menu, X, CheckCircle2,
-  Stethoscope, Calendar, Clock, Play, Mail, Phone, MapPin, ChevronRight,
+  Stethoscope, Calendar, Clock, Play, Pause, Mail, Phone, MapPin,
+  ChevronLeft, ChevronRight, Sparkles,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { HOME_PATH_BY_ROLE } from "../../config/navConfig.js";
 import { GlucoseWave } from "../../assets/GlucoseWave.jsx";
+import heroSlide1 from "../../assets/hero-slide-1.jpg";
+import heroSlide2 from "../../assets/hero-slide-2.jpg";
+import heroSlide3 from "../../assets/hero-slide-3.jpg";
 import { BackgroundBlobs } from "./BackgroundBlobs.jsx";
 import { Reveal } from "../../components/ui/Reveal.jsx";
 import { AnimatedStat } from "./AnimatedStat.jsx";
+
+const HERO_SLIDES = [
+  {
+    id: "cgm-tracking",
+    image: heroSlide1,
+    badge: "Smart Glucose & CGM",
+    title: "Every reading in one steady view",
+    description:
+      "Log fingerstick or CGM readings in seconds and watch your 70–180 mg/dL time-in-range trends come into focus.",
+    highlight: "70–180 mg/dL Target Band",
+  },
+  {
+    id: "connected-care",
+    image: heroSlide2,
+    badge: "Doctor & Patient Sync",
+    title: "Real-time care between clinic visits",
+    description:
+      "Your endocrinologist sees out-of-range alerts, medication adherence, and 7-day reports before you even walk in.",
+    highlight: "24/7 Care Team Visibility",
+  },
+  {
+    id: "balanced-living",
+    image: heroSlide3,
+    badge: "Nutrition, Insulin & AI",
+    title: "Balanced meals, dosing & active days",
+    description:
+      "Pair meal carbs, insulin doses, and daily movement with CareAI insights built for Type 1 Diabetes.",
+    highlight: "AI-Assisted Daily Logging",
+  },
+];
 
 const FEATURES = [
   {
@@ -85,6 +119,7 @@ export function LandingPage() {
       <Navbar />
       <Hero />
       <StatsSection />
+      <InteractiveCareShowcase />
       <TrustBar />
       <ServicesSection />
       <WhyChooseUsSection />
@@ -351,6 +386,161 @@ function StatsSection() {
           <AnimatedStat key={stat.label} {...stat} />
         ))}
       </div>
+    </section>
+  );
+}
+
+function InteractiveCareShowcase() {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  // Auto-advance every 2.8 seconds in a continuous cyclic loop
+  useEffect(() => {
+    if (isPaused) return;
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 2800);
+    return () => clearInterval(timer);
+  }, [isPaused]);
+
+  const activeSlide = HERO_SLIDES[activeIndex];
+
+  const goPrev = () => {
+    setActiveIndex((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
+  };
+
+  const goNext = () => {
+    setActiveIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+  };
+
+  return (
+    <section className="mx-auto max-w-6xl px-6 py-12 lg:py-16">
+      <Reveal>
+        <div
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          className="overflow-hidden rounded-3xl border border-border bg-surface shadow-card"
+        >
+          <div className="grid grid-cols-1 items-center lg:grid-cols-12">
+            {/* Left: Animated Cartoonish Illustration Stage */}
+            <div className="relative h-72 sm:h-96 lg:col-span-7 lg:h-[420px] bg-[#EEF4F2] overflow-hidden">
+              <AnimatePresence mode="wait">
+                <motion.img
+                  key={activeSlide.id}
+                  src={activeSlide.image}
+                  alt={activeSlide.title}
+                  initial={{ opacity: 0, x: 48, scale: 0.98 }}
+                  animate={{ opacity: 1, x: 0, scale: 1 }}
+                  exit={{ opacity: 0, x: -48, scale: 0.98 }}
+                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                  className="h-full w-full object-cover"
+                />
+              </AnimatePresence>
+
+              {/* Floating Controls Overlay */}
+              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00383C]/85 px-3 py-1 font-body text-[11px] font-semibold text-white backdrop-blur-xs">
+                  <Sparkles size={12} className="text-[#E07A5F]" />
+                  {activeSlide.highlight}
+                </span>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setIsPaused((p) => !p)}
+                    aria-label={isPaused ? "Play slideshow" : "Pause slideshow"}
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#00383C] shadow-sm transition-colors hover:bg-white"
+                  >
+                    {isPaused ? <Play size={13} /> : <Pause size={13} />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={goPrev}
+                    aria-label="Previous slide"
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#00383C] shadow-sm transition-colors hover:bg-white"
+                  >
+                    <ChevronLeft size={15} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={goNext}
+                    aria-label="Next slide"
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#00383C] shadow-sm transition-colors hover:bg-white"
+                  >
+                    <ChevronRight size={15} />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Right: Interactive Slide Selector & Details */}
+            <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-5 lg:p-10">
+              <div>
+                <p className="inline-flex items-center gap-1.5 rounded-full bg-primary-light px-3 py-1 font-body text-xs font-bold text-primary">
+                  {activeSlide.badge}
+                </p>
+
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeSlide.id}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.3 }}
+                    className="mt-4"
+                  >
+                    <h2 className="font-display text-2xl font-extrabold text-ink sm:text-3xl">
+                      {activeSlide.title}
+                    </h2>
+                    <p className="mt-3 font-body text-sm leading-relaxed text-muted">
+                      {activeSlide.description}
+                    </p>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+
+              {/* Interactive Slide Tabs + Cyclic Progress Bar */}
+              <div className="mt-8 space-y-2.5">
+                {HERO_SLIDES.map((slide, idx) => {
+                  const isActive = idx === activeIndex;
+                  return (
+                    <button
+                      key={slide.id}
+                      type="button"
+                      onClick={() => setActiveIndex(idx)}
+                      className={`w-full rounded-xl border p-3 text-left transition-all ${
+                        isActive
+                          ? "border-primary bg-primary-light/60 shadow-xs"
+                          : "border-border bg-bg/50 hover:bg-bg"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className={`font-display text-xs font-bold ${isActive ? "text-primary" : "text-ink"}`}>
+                          0{idx + 1}. {slide.badge}
+                        </span>
+                        <span className="font-mono text-[10px] text-muted">
+                          {isActive ? (isPaused ? "Paused" : "Live") : "View"}
+                        </span>
+                      </div>
+                      {isActive && (
+                        <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-primary/15">
+                          <motion.div
+                            key={`${slide.id}-${isPaused}`}
+                            initial={{ width: "0%" }}
+                            animate={{ width: isPaused ? "35%" : "100%" }}
+                            transition={{ duration: isPaused ? 0.2 : 2.8, ease: "linear" }}
+                            className="h-full rounded-full bg-primary"
+                          />
+                        </div>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      </Reveal>
     </section>
   );
 }

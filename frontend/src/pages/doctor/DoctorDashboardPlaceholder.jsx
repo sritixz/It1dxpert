@@ -35,6 +35,7 @@ import { Card } from "../../components/ui/Card.jsx";
 import { Button } from "../../components/ui/Button.jsx";
 import { StatusPill } from "../../components/ui/StatusPill.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
+import { useLanguage } from "../../context/LanguageContext.jsx";
 import {
   fetchAlerts,
   fetchAppointments,
@@ -51,18 +52,18 @@ import { calculateAge, formatDateTime, formatRelativeTime, formatTime } from "..
 import { ClinicalRecordModal, NewAppointmentModal } from "./AppointmentsPage.jsx";
 
 const STATUS_FILTERS = [
-  { key: "ALL", label: "All", countKey: "all" },
-  { key: "HIGH", label: "High", countKey: "high" },
-  { key: "LOW", label: "Low", countKey: "low" },
-  { key: "IN_RANGE", label: "In Range", countKey: "inRange" },
-  { key: "INACTIVE", label: "Inactive", countKey: "inactive" },
+  { key: "ALL", labelKey: "common.all", countKey: "all" },
+  { key: "HIGH", labelKey: "common.high", countKey: "high" },
+  { key: "LOW", labelKey: "common.low", countKey: "low" },
+  { key: "IN_RANGE", labelKey: "common.inRange", countKey: "inRange" },
+  { key: "INACTIVE", labelKey: "common.inactive", countKey: "inactive" },
 ];
 
 const ALERT_FILTERS = [
-  { key: undefined, label: "All" },
-  { key: "HIGH_GLUCOSE", label: "High" },
-  { key: "LOW_GLUCOSE", label: "Low" },
-  { key: "MISSED_LOG", label: "Missed" },
+  { key: undefined, labelKey: "common.all" },
+  { key: "HIGH_GLUCOSE", labelKey: "common.high" },
+  { key: "LOW_GLUCOSE", labelKey: "common.low" },
+  { key: "MISSED_LOG", labelKey: "doctor.missed" },
 ];
 
 const ALERT_CONFIG = {
@@ -82,6 +83,7 @@ const PRIORITY_RANK = { HIGH: 0, LOW: 1, INACTIVE: 2, IN_RANGE: 3 };
 
 export function DoctorDashboardPlaceholder() {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   // Core dashboard state
@@ -310,34 +312,34 @@ export function DoctorDashboardPlaceholder() {
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <p className="font-display text-xl font-bold text-ink">
-              Welcome back, Dr.{" "}
+              {t("doctor.welcome")}{" "}
               {user?.doctorProfile?.fullName
                 ? user.doctorProfile.fullName.split(" ").slice(1).join(" ") || user.doctorProfile.fullName
                 : "Care Provider"}{" "}
               👋
             </p>
             <p className="mt-1 font-body text-sm text-muted">
-              Real-time clinical command center for patient glycemic trends, triage alerts, and today&apos;s schedule.
+              {t("doctor.subtitle")}
             </p>
 
             <div className="mt-3 flex flex-wrap gap-2 font-body text-xs text-muted">
               {user?.doctorProfile?.fullName && (
                 <span className="rounded-lg border border-border/80 bg-bg px-2.5 py-1 shadow-xs">
-                  Practitioner: <strong className="text-ink">{user.doctorProfile.fullName}</strong>
+                  {t("doctor.practitioner")}: <strong className="text-ink">{user.doctorProfile.fullName}</strong>
                 </span>
               )}
               {user?.doctorProfile?.specialization && (
                 <span className="rounded-lg border border-border/80 bg-bg px-2.5 py-1 shadow-xs">
-                  Specialization: <strong className="text-ink">{user.doctorProfile.specialization}</strong>
+                  {t("doctor.specialization")}: <strong className="text-ink">{user.doctorProfile.specialization}</strong>
                 </span>
               )}
               {user?.doctorProfile?.hospital && (
                 <span className="rounded-lg border border-border/80 bg-bg px-2.5 py-1 shadow-xs">
-                  Hospital: <strong className="text-ink">{user.doctorProfile.hospital.name}</strong>
+                  {t("doctor.hospital")}: <strong className="text-ink">{user.doctorProfile.hospital.name}</strong>
                 </span>
               )}
               <span className="rounded-lg border border-border/80 bg-bg px-2.5 py-1 shadow-xs">
-                Role: <strong className="capitalize text-ink">{user?.role?.replace("_", " ").toLowerCase()}</strong>
+                {t("doctor.role")}: <strong className="capitalize text-ink">{t(`role.${user?.role}`, user?.role?.replace("_", " ").toLowerCase())}</strong>
               </span>
             </div>
           </div>
@@ -345,20 +347,20 @@ export function DoctorDashboardPlaceholder() {
           <div className="flex flex-wrap items-center gap-2 self-start lg:self-center">
             {lastUpdated && (
               <span className="mr-1 font-body text-xs text-muted">
-                Updated {formatRelativeTime(lastUpdated.toISOString())}
+                {t("common.updated")} {formatRelativeTime(lastUpdated.toISOString())}
               </span>
             )}
             <button
               onClick={() => loadDashboard({ silent: true })}
               disabled={isRefreshing}
               className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-2 font-body text-xs font-semibold text-ink transition-colors hover:bg-bg disabled:opacity-50"
-              title="Refresh dashboard data"
+              title={t("common.refresh")}
             >
               <RefreshCw size={14} className={isRefreshing ? "animate-spin text-primary" : "text-muted"} />
-              Refresh
+              {t("common.refresh")}
             </button>
             <Button onClick={() => setShowNewAptModal(true)} className="!px-3.5 !py-2 text-xs">
-              <Plus size={14} /> New Appointment
+              <Plus size={14} /> {t("doctor.newAppointment")}
             </Button>
           </div>
         </div>
@@ -374,26 +376,26 @@ export function DoctorDashboardPlaceholder() {
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <KpiCard
           icon={Users}
-          label="Assigned Patients"
+          label={t("doctor.assignedPatients")}
           value={isLoading ? "—" : counts.all}
-          subtext={`${counts.inRange} in range · ${counts.high + counts.low} out of range`}
+          subtext={`${counts.inRange} ${t("common.inRange").toLowerCase()} · ${counts.high + counts.low} ${t("common.outOfRange").toLowerCase()}`}
           tone="primary"
           active={statusFilter === "ALL"}
           onClick={() => setStatusFilter("ALL")}
         />
         <KpiCard
           icon={Bell}
-          label="Active Alerts"
+          label={t("doctor.activeAlerts")}
           value={isLoading ? "—" : alertSummary.total}
-          subtext={`${alertSummary.highGlucose} high · ${alertSummary.lowGlucose} low · ${alertSummary.missedLogs} missed`}
+          subtext={`${alertSummary.highGlucose} ${t("common.high").toLowerCase()} · ${alertSummary.lowGlucose} ${t("common.low").toLowerCase()} · ${alertSummary.missedLogs} ${t("doctor.missed").toLowerCase()}`}
           tone={alertSummary.highGlucose > 0 ? "critical" : "warning"}
           onClick={() => navigate("/doctor/alerts")}
         />
         <KpiCard
           icon={Calendar}
-          label="Today's Schedule"
+          label={t("doctor.todaysSchedule")}
           value={isLoading ? "—" : aptStats?.today ?? 0}
-          subtext={`${aptStats?.pending ?? 0} pending confirmation`}
+          subtext={`${aptStats?.pending ?? 0} ${t("common.pending").toLowerCase()}`}
           tone="ink"
           active={scheduleWhen === "today"}
           onClick={() => {
@@ -403,9 +405,9 @@ export function DoctorDashboardPlaceholder() {
         />
         <KpiCard
           icon={Clock}
-          label="Upcoming (7 Days)"
+          label={t("doctor.upcoming7Days")}
           value={isLoading ? "—" : aptStats?.upcoming7Days ?? 0}
-          subtext={`${aptStats?.completedThisMonth ?? 0} completed this month`}
+          subtext={`${aptStats?.completedThisMonth ?? 0} ${t("common.active").toLowerCase()}`}
           tone="success"
           active={scheduleWhen === "upcoming"}
           onClick={() => {
@@ -424,16 +426,16 @@ export function DoctorDashboardPlaceholder() {
             <div className="border-b border-border p-5">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <h2 className="font-display text-base font-bold text-ink">Patient Glycemic Watchlist</h2>
+                  <h2 className="font-display text-base font-bold text-ink">{t("doctor.watchlistTitle")}</h2>
                   <p className="font-body text-xs text-muted">
-                    Click any patient to preview their glucose trend, or filter by glycemic status.
+                    {t("doctor.watchlistSubtitle")}
                   </p>
                 </div>
                 <Link
                   to="/doctor/patients"
                   className="inline-flex items-center gap-1 font-body text-xs font-semibold text-primary hover:underline"
                 >
-                  Full patient directory <ArrowUpRight size={13} />
+                  {t("doctor.fullDirectory")} <ArrowUpRight size={13} />
                 </Link>
               </div>
 
@@ -497,7 +499,7 @@ export function DoctorDashboardPlaceholder() {
                             : "border-border bg-surface text-muted hover:bg-bg"
                         }`}
                       >
-                        {tab.label}
+                        {t(tab.labelKey)}
                         {count != null && <span className="ml-1 opacity-75">({count})</span>}
                       </button>
                     );
@@ -511,7 +513,7 @@ export function DoctorDashboardPlaceholder() {
                       type="text"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Filter patients..."
+                      placeholder={t("doctor.filterPlaceholder")}
                       className="w-full rounded-lg border border-border bg-bg py-1.5 pl-8 pr-2.5 font-body text-xs text-ink placeholder:text-muted focus:border-primary focus:outline-none"
                     />
                   </div>
@@ -523,9 +525,9 @@ export function DoctorDashboardPlaceholder() {
                       className="rounded-lg border border-border bg-bg py-1.5 pl-7 pr-2.5 font-body text-xs text-ink focus:border-primary focus:outline-none"
                       aria-label="Sort patients"
                     >
-                      <option value="priority">Priority First</option>
-                      <option value="glucose_desc">Highest Glucose</option>
-                      <option value="recent">Recently Updated</option>
+                      <option value="priority">{t("doctor.sortPriority")}</option>
+                      <option value="glucose_desc">{t("doctor.sortGlucose")}</option>
+                      <option value="recent">{t("doctor.sortRecent")}</option>
                     </select>
                   </div>
                 </div>
@@ -535,29 +537,29 @@ export function DoctorDashboardPlaceholder() {
             {/* Watchlist Table */}
             <div className="max-h-72 overflow-y-auto">
               {isLoading ? (
-                <p className="px-5 py-10 text-center font-body text-sm text-muted">Loading patients…</p>
+                <p className="px-5 py-10 text-center font-body text-sm text-muted">{t("common.loading")}</p>
               ) : visiblePatients.length === 0 ? (
                 <p className="px-5 py-10 text-center font-body text-sm text-muted">
-                  No patients match the current filter.
+                  {t("doctor.noPatientsMatch")}
                 </p>
               ) : (
                 <table className="w-full text-left">
                   <thead className="sticky top-0 border-b border-border bg-bg/95 backdrop-blur-xs">
                     <tr>
                       <th className="px-5 py-2.5 font-body text-[11px] font-semibold uppercase tracking-wide text-muted">
-                        Patient
+                        {t("doctor.colPatient")}
                       </th>
                       <th className="px-4 py-2.5 font-body text-[11px] font-semibold uppercase tracking-wide text-muted">
-                        Glucose
+                        {t("doctor.colGlucose")}
                       </th>
                       <th className="px-4 py-2.5 font-body text-[11px] font-semibold uppercase tracking-wide text-muted">
-                        Status
+                        {t("doctor.colStatus")}
                       </th>
                       <th className="hidden px-4 py-2.5 font-body text-[11px] font-semibold uppercase tracking-wide text-muted sm:table-cell">
-                        Updated
+                        {t("doctor.colUpdated")}
                       </th>
                       <th className="px-4 py-2.5 text-right font-body text-[11px] font-semibold uppercase tracking-wide text-muted">
-                        Monitor
+                        {t("doctor.colMonitor")}
                       </th>
                     </tr>
                   </thead>
@@ -633,12 +635,12 @@ export function DoctorDashboardPlaceholder() {
               <div>
                 <div className="flex items-center gap-2">
                   <h2 className="font-display text-base font-bold text-ink">
-                    {selectedPatient ? `${selectedPatient.fullName} — Glucose Preview` : "Glucose Preview"}
+                    {selectedPatient ? `${selectedPatient.fullName} — ${t("doctor.glucosePreview")}` : t("doctor.glucosePreview")}
                   </h2>
                   {selectedPatient && <StatusPill status={selectedPatient.status} />}
                 </div>
                 <p className="font-body text-xs text-muted">
-                  Interactive glycemic trend with target band (70–180 mg/dL).
+                  {t("doctor.glucosePreviewSub")}
                 </p>
               </div>
 
@@ -669,7 +671,7 @@ export function DoctorDashboardPlaceholder() {
                     to={`/doctor/patients/${selectedPatient.id}`}
                     className="inline-flex items-center gap-1 rounded-lg bg-primary-light px-2.5 py-1.5 font-body text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-white"
                   >
-                    Full Monitor <ArrowUpRight size={12} />
+                    {t("doctor.fullMonitor")} <ArrowUpRight size={12} />
                   </Link>
                 </div>
               )}
@@ -690,20 +692,20 @@ export function DoctorDashboardPlaceholder() {
             ) : (
               <>
                 <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  <MiniMetric label="Average" value={inspectTrends.stats?.average} unit="mg/dL" />
+                  <MiniMetric label={t("doctor.avg")} value={inspectTrends.stats?.average} unit="mg/dL" />
                   <MiniMetric
-                    label="Time in Range"
+                    label={t("doctor.timeInRange")}
                     value={inspectTrends.insights?.inRangePercent}
                     unit="%"
                     tone="success"
                   />
                   <MiniMetric
-                    label="High (>180)"
+                    label={t("doctor.highPct")}
                     value={inspectTrends.insights?.highPercent}
                     unit="%"
                     tone="critical"
                   />
-                  <MiniMetric label="GMI (est.)" value={inspectTrends.insights?.gmi} unit="%" />
+                  <MiniMetric label={t("doctor.gmi")} value={inspectTrends.insights?.gmi} unit="%" />
                 </div>
 
                 <ResponsiveContainer width="100%" height={210}>
@@ -749,18 +751,18 @@ export function DoctorDashboardPlaceholder() {
           <Card className="p-0 overflow-hidden">
             <div className="border-b border-border p-4">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-base font-bold text-ink">Clinical Alerts Triage</h2>
+                <h2 className="font-display text-base font-bold text-ink">{t("doctor.alertsTriage")}</h2>
                 <Link
                   to="/doctor/alerts"
                   className="inline-flex items-center gap-1 font-body text-xs font-semibold text-primary hover:underline"
                 >
-                  All alerts <ArrowUpRight size={13} />
+                  {t("doctor.allAlerts")} <ArrowUpRight size={13} />
                 </Link>
               </div>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {ALERT_FILTERS.map((tab) => (
                   <button
-                    key={tab.label}
+                    key={tab.labelKey}
                     onClick={() => {
                       setAlertFilter(tab.key);
                       refreshAlerts(tab.key);
@@ -771,7 +773,7 @@ export function DoctorDashboardPlaceholder() {
                         : "border-border bg-surface text-muted hover:bg-bg"
                     }`}
                   >
-                    {tab.label}
+                    {t(tab.labelKey)}
                   </button>
                 ))}
               </div>
@@ -779,9 +781,9 @@ export function DoctorDashboardPlaceholder() {
 
             <div className="max-h-80 overflow-y-auto">
               {isLoading ? (
-                <p className="px-4 py-8 text-center font-body text-sm text-muted">Loading alerts…</p>
+                <p className="px-4 py-8 text-center font-body text-sm text-muted">{t("common.loading")}</p>
               ) : !alertsData?.alerts?.length ? (
-                <p className="px-4 py-8 text-center font-body text-sm text-muted">No active alerts. 🎉</p>
+                <p className="px-4 py-8 text-center font-body text-sm text-muted">{t("doctor.noAlerts")} 🎉</p>
               ) : (
                 <ul>
                   {alertsData.alerts.slice(0, 8).map((alert) => {
@@ -820,7 +822,7 @@ export function DoctorDashboardPlaceholder() {
                                   disabled={busy}
                                   className="rounded-md border border-border px-2 py-1 font-body text-[11px] font-medium text-muted hover:bg-bg disabled:opacity-50"
                                 >
-                                  Mark read
+                                  {t("doctor.markRead")}
                                 </button>
                               )}
                               <button
@@ -828,7 +830,7 @@ export function DoctorDashboardPlaceholder() {
                                 disabled={busy}
                                 className="inline-flex items-center gap-1 rounded-md bg-success-light px-2 py-1 font-body text-[11px] font-semibold text-success hover:bg-success/20 disabled:opacity-50"
                               >
-                                <Check size={11} /> Resolve
+                                <Check size={11} /> {t("doctor.resolve")}
                               </button>
                             </div>
                           </div>
@@ -845,18 +847,18 @@ export function DoctorDashboardPlaceholder() {
           <Card className="p-0 overflow-hidden">
             <div className="border-b border-border p-4">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-base font-bold text-ink">Appointments Queue</h2>
+                <h2 className="font-display text-base font-bold text-ink">{t("doctor.appointmentsQueue")}</h2>
                 <Link
                   to="/doctor/appointments"
                   className="inline-flex items-center gap-1 font-body text-xs font-semibold text-primary hover:underline"
                 >
-                  Calendar <ArrowUpRight size={13} />
+                  {t("doctor.calendar")} <ArrowUpRight size={13} />
                 </Link>
               </div>
               <div className="mt-3 flex items-center gap-1.5">
                 {[
-                  { key: "today", label: "Today" },
-                  { key: "upcoming", label: "Upcoming" },
+                  { key: "today", label: t("doctor.today") },
+                  { key: "upcoming", label: t("doctor.upcoming") },
                 ].map((opt) => (
                   <button
                     key={opt.key}
@@ -878,17 +880,17 @@ export function DoctorDashboardPlaceholder() {
 
             <div className="max-h-80 overflow-y-auto">
               {isLoading || isScheduleLoading ? (
-                <p className="px-4 py-8 text-center font-body text-sm text-muted">Loading schedule…</p>
+                <p className="px-4 py-8 text-center font-body text-sm text-muted">{t("common.loading")}</p>
               ) : appointments.length === 0 ? (
                 <div className="px-4 py-8 text-center">
                   <p className="font-body text-sm text-muted">
-                    No {scheduleWhen === "today" ? "appointments today" : "upcoming appointments"}.
+                    {scheduleWhen === "today" ? t("doctor.noAptsToday") : t("doctor.noAptsUpcoming")}
                   </p>
                   <button
                     onClick={() => setShowNewAptModal(true)}
                     className="mt-2 inline-flex items-center gap-1 font-body text-xs font-semibold text-primary hover:underline"
                   >
-                    <Plus size={12} /> Schedule one now
+                    <Plus size={12} /> {t("doctor.scheduleOne")}
                   </button>
                 </div>
               ) : (
@@ -932,7 +934,7 @@ export function DoctorDashboardPlaceholder() {
                           onClick={() => setSelectedAptForRecord(apt.id)}
                           className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2 py-1 font-body text-[11px] font-semibold text-muted transition-colors hover:border-primary hover:text-primary"
                         >
-                          <Activity size={11} /> Vitals &amp; Record
+                          <Activity size={11} /> {t("doctor.vitalsRecord")}
                         </button>
                       </div>
                     </li>

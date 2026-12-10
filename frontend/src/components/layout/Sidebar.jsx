@@ -7,6 +7,7 @@ import {
   Syringe, Footprints, Bot, Utensils, FolderOpen, TrendingUp, X,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext.jsx";
+import { useLanguage } from "../../context/LanguageContext.jsx";
 import { getImageUrl } from "../../utils/format.js";
 
 const ICONS = {
@@ -33,6 +34,7 @@ const ICONS = {
 
 export function Sidebar({ navItems, isMobileNavOpen, onCloseMobileNav }) {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [logoError, setLogoError] = useState(false);
 
   const hospital =
@@ -51,7 +53,7 @@ export function Sidebar({ navItems, isMobileNavOpen, onCloseMobileNav }) {
           </div>
           <div>
             <p className="font-display text-base font-bold leading-tight text-white tracking-wide">T1D Care</p>
-            <p className="text-[11px] font-medium leading-tight text-[#A2C0C2]">Doctor Dashboard</p>
+            <p className="text-[11px] font-medium leading-tight text-[#A2C0C2]">{t("common.dashboard")}</p>
           </div>
         </div>
         {/* Close button — mobile drawer only */}
@@ -80,8 +82,8 @@ export function Sidebar({ navItems, isMobileNavOpen, onCloseMobileNav }) {
             )}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-semibold text-white">{hospital.name || "Partner Hospital"}</p>
-            <p className="text-[10px] text-[#A2C0C2] font-medium">Partner Hospital</p>
+            <p className="truncate text-xs font-semibold text-white">{hospital.name || t("common.partnerHospital")}</p>
+            <p className="text-[10px] text-[#A2C0C2] font-medium">{t("common.partnerHospital")}</p>
           </div>
         </div>
       )}
@@ -105,7 +107,7 @@ export function Sidebar({ navItems, isMobileNavOpen, onCloseMobileNav }) {
               }
             >
               <Icon size={18} strokeWidth={2} />
-              <span className="truncate">{item.label}</span>
+              <span className="truncate">{t(`nav.${item.label}`, item.label)}</span>
             </NavLink>
           );
         })}

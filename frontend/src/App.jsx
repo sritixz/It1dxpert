@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext.jsx";
+import { LanguageProvider } from "./context/LanguageContext.jsx";
 import { ProtectedRoute } from "./components/ProtectedRoute.jsx";
 import { AppShell } from "./components/layout/AppShell.jsx";
 import { PlaceholderPage } from "./pages/PlaceholderPage.jsx";
@@ -32,8 +33,9 @@ import { AdminSupportTicketsPage } from "./pages/admin/AdminSupportTicketsPage.j
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
+    <LanguageProvider>
+      <BrowserRouter>
+        <AuthProvider>
         <Routes>
           {/* Public marketing page — visible whether logged in or not.
               Logged-in visitors get a "Go to Dashboard" CTA instead of a
@@ -114,5 +116,6 @@ export default function App() {
         </Routes>
       </AuthProvider>
     </BrowserRouter>
+    </LanguageProvider>
   );
 }

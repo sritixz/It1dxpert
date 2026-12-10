@@ -8,6 +8,7 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import { Card } from "../../components/ui/Card.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
+import { useLanguage } from "../../context/LanguageContext.jsx";
 import { 
   fetchDailyLog, 
   logGlucose, 
@@ -22,6 +23,7 @@ import { exportReportToPdf } from "../../utils/pdfExport.js";
 
 export function PatientDashboardPlaceholder() {
   const { user } = useAuth();
+  const { t, locale } = useLanguage();
   const [dailyLog, setDailyLog] = useState(null);
   const [gamification, setGamification] = useState(null);
   const [sevenDayReport, setSevenDayReport] = useState(null);
@@ -336,10 +338,10 @@ export function PatientDashboardPlaceholder() {
   const hasActivity = (dailyLog?.activity?.length || 0) >= 4;
 
   const checklist = [
-    { id: "glucose", name: "Glucose Reading", status: hasGlucose, count: dailyLog?.glucose?.length || 0, target: glucoseTarget, icon: Droplet, color: "text-primary bg-primary-light" },
-    { id: "insulin", name: "Insulin Administered", status: hasInsulin, count: dailyLog?.insulin?.length || 0, target: 4, icon: Syringe, color: "text-critical bg-critical-light" },
-    { id: "meal", name: "Meal / Carbohydrates", status: hasMeals, count: dailyLog?.meals?.length || 0, target: 4, icon: UtensilsCrossed, color: "text-warning bg-warning-light" },
-    { id: "activity", name: "Physical Activity", status: hasActivity, count: dailyLog?.activity?.length || 0, target: 4, icon: Footprints, color: "text-success bg-success-light" }
+    { id: "glucose", name: t("patient.glucoseReading"), status: hasGlucose, count: dailyLog?.glucose?.length || 0, target: glucoseTarget, icon: Droplet, color: "text-primary bg-primary-light" },
+    { id: "insulin", name: t("patient.insulinAdministered"), status: hasInsulin, count: dailyLog?.insulin?.length || 0, target: 4, icon: Syringe, color: "text-critical bg-critical-light" },
+    { id: "meal", name: t("patient.mealCarbs"), status: hasMeals, count: dailyLog?.meals?.length || 0, target: 4, icon: UtensilsCrossed, color: "text-warning bg-warning-light" },
+    { id: "activity", name: t("patient.physicalActivity"), status: hasActivity, count: dailyLog?.activity?.length || 0, target: 4, icon: Footprints, color: "text-success bg-success-light" }
   ];
 
   const totalLogs = Math.min(glucoseTarget, dailyLog?.glucose?.length || 0) +
@@ -356,7 +358,7 @@ export function PatientDashboardPlaceholder() {
   const strokeDashoffset = circumference - (progressPercent / 100) * circumference;
 
   // Format today's display date
-  const displayDateStr = new Date().toLocaleDateString("en-US", {
+  const displayDateStr = new Date().toLocaleDateString(locale, {
     weekday: "long",
     month: "short",
     day: "numeric"
@@ -446,14 +448,14 @@ export function PatientDashboardPlaceholder() {
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <h2 className="font-display text-2xl font-black text-ink tracking-tight">
-                    Welcome back{user?.patientProfile?.fullName ? `, ${user.patientProfile.fullName.split(" ")[0]}` : ""} 👋
+                    {t("patient.welcome")}{user?.patientProfile?.fullName ? `, ${user.patientProfile.fullName.split(" ")[0]}` : ""} 👋
                   </h2>
                   <span className="px-2.5 py-0.5 text-[9px] font-black tracking-wider uppercase rounded-full bg-primary-light text-primary border border-primary/30">
-                    {newPatient ? "New Patient Plan" : "Maintenance Plan"}
+                    {newPatient ? t("patient.newPlan") : t("patient.maintenancePlan")}
                   </span>
                 </div>
                 <p className="font-body text-sm text-muted mt-1">
-                  Here's your summary for <span className="font-semibold text-ink">{displayDateStr}</span>
+                  {t("patient.summaryFor")} <span className="font-semibold text-ink">{displayDateStr}</span>
                   {user?.patientProfile?.assignedDoctor && (
                     <> · Dr. {user.patientProfile.assignedDoctor.fullName}</>
                   )}
@@ -466,7 +468,7 @@ export function PatientDashboardPlaceholder() {
                 className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-body text-xs font-bold transition-all cursor-pointer disabled:opacity-50 self-start lg:self-center"
               >
                 {isExporting ? <Loader2 size={14} className="animate-spin" /> : <FileText size={14} />}
-                {isExporting ? "Generating..." : "Export 7-Day PDF"}
+                {isExporting ? t("common.generating") : t("common.export7DayPdf")}
               </button>
             </div>
 
@@ -475,7 +477,7 @@ export function PatientDashboardPlaceholder() {
               {/* Latest Glucose + trend */}
               <div className="bg-surface border border-border rounded-xl p-3.5">
                 <div className="flex items-center gap-1.5 text-muted text-[10px] font-bold uppercase tracking-wide">
-                  <Droplet size={12} /> Latest Glucose
+                  <Droplet size={12} /> {t("patient.latestGlucose")}
                 </div>
                 <div className="flex items-end gap-1.5 mt-1.5">
                   <span className="numeral text-2xl font-black text-ink">
@@ -494,7 +496,7 @@ export function PatientDashboardPlaceholder() {
               {/* 7-Day Time in Range */}
               <div className="bg-surface border border-border rounded-xl p-3.5">
                 <div className="flex items-center gap-1.5 text-muted text-[10px] font-bold uppercase tracking-wide">
-                  <Target size={12} /> Time in Range (7d)
+                  <Target size={12} /> {t("patient.tir7d")}
                 </div>
                 <div className="flex items-end gap-1.5 mt-1.5">
                   <span className="numeral text-2xl font-black text-ink">
@@ -507,13 +509,13 @@ export function PatientDashboardPlaceholder() {
               {/* Streak */}
               <div className="bg-surface border border-border rounded-xl p-3.5">
                 <div className="flex items-center gap-1.5 text-muted text-[10px] font-bold uppercase tracking-wide">
-                  <Flame size={12} /> Current Streak
+                  <Flame size={12} /> {t("patient.currentStreak")}
                 </div>
                 <div className="flex items-end gap-1.5 mt-1.5">
                   <span className="numeral text-2xl font-black text-ink">
                     {gamification?.streak?.currentStreak || 0}
                   </span>
-                  <span className="text-[10px] text-muted font-semibold mb-1">days</span>
+                  <span className="text-[10px] text-muted font-semibold mb-1">{t("common.days")}</span>
                 </div>
               </div>
 
@@ -537,8 +539,8 @@ export function PatientDashboardPlaceholder() {
                   <span className="absolute font-display text-[10px] font-black text-ink">{progressPercent}%</span>
                 </div>
                 <div>
-                  <div className="text-muted text-[10px] font-bold uppercase tracking-wide">Today's Progress</div>
-                  <div className="text-ink text-xs font-bold mt-0.5">{loggedCount}/4 metrics</div>
+                  <div className="text-muted text-[10px] font-bold uppercase tracking-wide">{t("patient.todaysProgress")}</div>
+                  <div className="text-ink text-xs font-bold mt-0.5">{loggedCount}/4 {t("patient.metrics")}</div>
                 </div>
               </div>
             </div>
@@ -569,12 +571,12 @@ export function PatientDashboardPlaceholder() {
               <div>
                 <div className="flex justify-between items-start">
                   <div>
-                    <h3 className="font-display text-base font-bold text-ink">Daily Checklist</h3>
-                    <p className="text-xs text-muted mt-0.5">A quick view of what's been logged today.</p>
+                    <h3 className="font-display text-base font-bold text-ink">{t("patient.dailyChecklist")}</h3>
+                    <p className="text-xs text-muted mt-0.5">{t("patient.dailyChecklistSub")}</p>
                   </div>
                   {progressPercent === 100 && (
                     <span className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-success-light text-success font-body text-xs font-bold shadow-sm border border-success/20 animate-pulse">
-                      <Sparkles size={12} /> Day Complete!
+                      <Sparkles size={12} /> {t("patient.dayComplete")}
                     </span>
                   )}
                 </div>
@@ -600,7 +602,7 @@ export function PatientDashboardPlaceholder() {
                         {item.name}
                       </span>
                       <span className="text-[10px] text-muted font-medium mt-0.5">
-                        {item.count} / {item.target} logged
+                        {item.count} / {item.target} {t("patient.logged")}
                       </span>
                       <div className="mt-2 flex items-center justify-center">
                         {item.status ? (
@@ -609,7 +611,7 @@ export function PatientDashboardPlaceholder() {
                           </span>
                         ) : (
                           <span className="px-2 py-0.5 rounded-full border border-border text-[9px] font-bold text-muted bg-surface">
-                            Pending
+                            {t("common.pending")}
                           </span>
                         )}
                       </div>
@@ -622,8 +624,8 @@ export function PatientDashboardPlaceholder() {
             {/* Streak & Gamification Summary Card */}
             <Card className="flex flex-col justify-between">
               <div>
-                <h3 className="font-display text-base font-bold text-ink">Streak & Achievements</h3>
-                <p className="text-xs text-muted mt-0.5">Your consistency record rewards</p>
+                <h3 className="font-display text-base font-bold text-ink">{t("patient.streakAchievements")}</h3>
+                <p className="text-xs text-muted mt-0.5">{t("patient.streakSub")}</p>
                 
                 {/* Flame display */}
                 <div className="flex items-center gap-4 mt-6">
@@ -631,22 +633,22 @@ export function PatientDashboardPlaceholder() {
                     <Flame size={32} className="fill-amber-400" />
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-muted uppercase tracking-wider">Current Streak</p>
+                    <p className="text-xs font-semibold text-muted uppercase tracking-wider">{t("patient.currentStreak")}</p>
                     <p className="numeral text-3xl font-extrabold text-ink">
-                      {gamification?.streak?.currentStreak || 0} <span className="text-sm font-semibold text-muted">days</span>
+                      {gamification?.streak?.currentStreak || 0} <span className="text-sm font-semibold text-muted">{t("common.days")}</span>
                     </p>
                   </div>
                 </div>
 
                 <div className="mt-4 flex items-center justify-between text-xs font-body border-t border-border/60 pt-3">
-                  <span className="text-muted">Longest Streak:</span>
-                  <span className="font-bold text-ink">{gamification?.streak?.longestStreak || 0} days</span>
+                  <span className="text-muted">{t("patient.longestStreak")}</span>
+                  <span className="font-bold text-ink">{gamification?.streak?.longestStreak || 0} {t("common.days")}</span>
                 </div>
               </div>
 
               {/* Mini Badges List */}
               <div className="mt-6">
-                <p className="text-xs font-bold text-ink mb-2">Earned Badges ({gamification?.badges?.length || 0})</p>
+                <p className="text-xs font-bold text-ink mb-2">{t("patient.earnedBadges")} ({gamification?.badges?.length || 0})</p>
                 {gamification?.badges?.length > 0 ? (
                   <div className="flex gap-2 overflow-x-auto pb-1 max-w-full">
                     {gamification.badges.slice(0, 3).map((item) => (
@@ -670,7 +672,7 @@ export function PatientDashboardPlaceholder() {
                     )}
                   </div>
                 ) : (
-                  <p className="text-[11px] text-muted italic">Complete your daily logs to earn badges.</p>
+                  <p className="text-[11px] text-muted italic">{t("patient.completeLogsBadges")}</p>
                 )}
               </div>
             </Card>
@@ -684,7 +686,7 @@ export function PatientDashboardPlaceholder() {
             <Card className="flex flex-col justify-between hover:shadow-md transition-shadow">
               <div className="flex justify-between items-start">
                 <div>
-                  <p className="text-xs font-medium text-muted">Glucose (Latest)</p>
+                  <p className="text-xs font-medium text-muted">{t("patient.glucoseLatest")}</p>
                   <p className="numeral mt-1 text-2xl font-bold text-ink">
                     {latestGlucose ? `${latestGlucose.value} ` : "—"}
                     {latestGlucose && <span className="text-xs font-normal text-muted">mg/dL</span>}
@@ -697,7 +699,7 @@ export function PatientDashboardPlaceholder() {
               <div className="mt-4 pt-2 border-t border-border/40 flex flex-col gap-1.5 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="text-muted">
-                    {latestGlucose ? latestGlucose.context : "No records today"}
+                    {latestGlucose ? latestGlucose.context : t("patient.noRecordsToday")}
                   </span>
                   {latestGlucose && (
                     <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold ${
@@ -705,12 +707,12 @@ export function PatientDashboardPlaceholder() {
                         ? "bg-success-light text-success"
                         : "bg-critical-light text-critical"
                     }`}>
-                      {latestGlucose.value >= 70 && latestGlucose.value <= 180 ? "In Range" : "Out of Range"}
+                      {latestGlucose.value >= 70 && latestGlucose.value <= 180 ? t("common.inRange") : t("common.outOfRange")}
                     </span>
                   )}
                 </div>
                 <Link to="/patient/glucose-trends" className="inline-flex items-center gap-1 font-body text-[11px] font-bold text-primary hover:underline self-end pt-1">
-                  View Trends & Graph <ChevronRight size={12} />
+                  {t("patient.viewTrends")} <ChevronRight size={12} />
                 </Link>
               </div>
             </Card>
@@ -719,7 +721,7 @@ export function PatientDashboardPlaceholder() {
             <Card className="flex flex-col justify-between hover:shadow-md transition-shadow">
               <div className="flex justify-between items-start">
                 <div>
-                  <p className="text-xs font-medium text-muted">Carbs (Today)</p>
+                  <p className="text-xs font-medium text-muted">{t("patient.carbsToday")}</p>
                   <p className="numeral mt-1 text-2xl font-bold text-ink">
                     {dailyLog?.summary?.totalCarbs || 0} <span className="text-xs font-normal text-muted">g</span>
                   </p>
@@ -729,7 +731,7 @@ export function PatientDashboardPlaceholder() {
                 </div>
               </div>
               <div className="mt-4 pt-2 border-t border-border/40 text-xs text-muted">
-                {dailyLog?.meals?.length || 0} meals recorded
+                {dailyLog?.meals?.length || 0} {t("patient.mealsRecorded")}
               </div>
             </Card>
 
@@ -737,7 +739,7 @@ export function PatientDashboardPlaceholder() {
             <Card className="flex flex-col justify-between hover:shadow-md transition-shadow">
               <div className="flex justify-between items-start">
                 <div>
-                  <p className="text-xs font-medium text-muted">Insulin (Today)</p>
+                  <p className="text-xs font-medium text-muted">{t("patient.insulinToday")}</p>
                   <p className="numeral mt-1 text-2xl font-bold text-ink">
                     {dailyLog?.summary?.totalInsulin || 0} <span className="text-xs font-normal text-muted">u</span>
                   </p>
@@ -747,7 +749,7 @@ export function PatientDashboardPlaceholder() {
                 </div>
               </div>
               <div className="mt-4 pt-2 border-t border-border/40 text-xs text-muted">
-                {dailyLog?.insulin?.length || 0} doses logged
+                {dailyLog?.insulin?.length || 0} {t("patient.dosesLogged")}
               </div>
             </Card>
 
@@ -755,7 +757,7 @@ export function PatientDashboardPlaceholder() {
             <Card className="flex flex-col justify-between hover:shadow-md transition-shadow">
               <div className="flex justify-between items-start">
                 <div>
-                  <p className="text-xs font-medium text-muted">Activity (Today)</p>
+                  <p className="text-xs font-medium text-muted">{t("patient.activityToday")}</p>
                   <p className="numeral mt-1 text-2xl font-bold text-ink">
                     {dailyLog?.summary?.totalActivityMins || 0} <span className="text-xs font-normal text-muted">min</span>
                   </p>
