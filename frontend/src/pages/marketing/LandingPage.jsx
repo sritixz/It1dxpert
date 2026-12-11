@@ -119,7 +119,6 @@ export function LandingPage() {
       <Navbar />
       <Hero />
       <StatsSection />
-      <InteractiveCareShowcase />
       <TrustBar />
       <ServicesSection />
       <WhyChooseUsSection />
@@ -228,19 +227,34 @@ function Navbar() {
 
 function Hero() {
   const [selectedRole, setSelectedRole] = useState("Patient");
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  // Auto-advance every 2.8 seconds in a continuous cyclic loop
+  useEffect(() => {
+    if (isPaused) return;
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 2800);
+    return () => clearInterval(timer);
+  }, [isPaused]);
+
+  const activeSlide = HERO_SLIDES[activeIndex];
+  const goPrev = () => setActiveIndex((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
+  const goNext = () => setActiveIndex((prev) => (prev + 1) % HERO_SLIDES.length);
 
   return (
-    <section className="relative bg-[#E4F2F0] text-[#00383C] pt-12 pb-28 lg:pt-16 lg:pb-36 overflow-hidden">
+    <section className="relative bg-[#E4F2F0] text-[#00383C] pt-10 pb-20 lg:pt-14 lg:pb-24 overflow-hidden">
       <BackgroundBlobs />
 
       <div className="relative mx-auto max-w-6xl px-6">
-        <div className="grid items-center gap-12 lg:grid-cols-12">
+        <div className="grid items-center gap-10 lg:grid-cols-12">
           {/* Left Hero Column */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-7"
+            className="lg:col-span-6"
           >
             <motion.p
               initial={{ opacity: 0, y: 10 }}
@@ -284,7 +298,7 @@ function Hero() {
               and gives care teams the full picture between visits, not just at appointments.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-4">
+            <div className="mt-7 flex flex-wrap items-center gap-3.5">
               <Link
                 to="/register"
                 className="group inline-flex items-center gap-2 rounded-xl bg-[#00383C] px-6 py-3.5 font-display text-sm font-bold text-white transition-all hover:bg-[#002B2E] hover:shadow-lg shadow-md"
@@ -299,38 +313,17 @@ function Hero() {
                 For hospitals & clinics
               </a>
             </div>
-          </motion.div>
 
-          {/* Right Floating Quick Access Card (Overlaps section bottom) */}
-          <motion.div
-            initial={{ opacity: 0, y: 24, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-5 relative z-20"
-          >
-            <div className="rounded-2xl border border-white/20 bg-white p-6 shadow-2xl text-ink translate-y-6 lg:translate-y-12">
-              <div className="mb-4 flex items-center justify-between border-b border-border pb-3">
-                <div className="flex items-center gap-2">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-light text-primary">
-                    <Stethoscope size={16} />
-                  </div>
-                  <p className="font-display text-sm font-bold text-ink">Access Care Portal</p>
-                </div>
-                <span className="rounded-full bg-success-light px-2.5 py-0.5 font-body text-[11px] font-bold text-success border border-success/30">
-                  Live Sync
-                </span>
-              </div>
-
-              {/* Role Quick Selector */}
-              <div className="mb-4">
-                <label className="mb-1.5 block font-body text-xs font-semibold text-muted">Select Portal Role</label>
-                <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-surfaceInset p-1 border border-border">
+            {/* Compact Interactive Portal Role Switcher */}
+            <div className="mt-7 max-w-md rounded-2xl border border-[#00383C]/10 bg-white/80 p-3.5 shadow-sm backdrop-blur-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1 rounded-xl bg-surfaceInset p-1 border border-border">
                   {["Patient", "Doctor", "Admin"].map((role) => (
                     <button
                       key={role}
                       type="button"
                       onClick={() => setSelectedRole(role)}
-                      className={`rounded-lg py-1.5 font-body text-xs font-semibold transition-all ${
+                      className={`rounded-lg px-3 py-1 font-body text-xs font-semibold transition-all ${
                         selectedRole === role
                           ? "bg-[#00383C] text-white shadow-xs"
                           : "text-muted hover:text-ink"
@@ -340,35 +333,140 @@ function Hero() {
                     </button>
                   ))}
                 </div>
-              </div>
-
-              {/* Input Demo / Quick Jump */}
-              <div className="space-y-3">
-                <div>
-                  <label className="mb-1 block font-body text-xs font-medium text-muted">Account Email or Hospital ID</label>
-                  <input
-                    type="text"
-                    placeholder={`Enter your ${selectedRole.toLowerCase()} email...`}
-                    className="w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 font-body text-xs text-ink placeholder:text-muted focus:border-primary focus:outline-none"
-                    readOnly
-                  />
-                </div>
 
                 <Link
                   to={selectedRole === "Patient" ? "/register" : "/login"}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#00383C] px-4 py-3 font-display text-xs font-bold text-white transition-all hover:bg-[#002B2E] shadow-sm"
+                  className="inline-flex items-center gap-1.5 font-display text-xs font-bold text-primary hover:underline"
                 >
-                  Proceed to {selectedRole} Portal <ArrowRight size={14} />
+                  Open {selectedRole} Portal <ArrowRight size={13} />
                 </Link>
               </div>
+            </div>
+          </motion.div>
 
-              {/* Live Glucose Wave Card preview inside */}
-              <div className="mt-4 pt-4 border-t border-border">
-                <div className="flex items-center justify-between mb-2">
-                  <p className="font-body text-[11px] font-bold uppercase tracking-wide text-muted">Current Target Range</p>
-                  <p className="numeral text-xs font-bold text-primary">70–180 mg/dL</p>
+          {/* Right Hero Column: Interactive Cyclic Healthcare Illustration Carousel */}
+          <motion.div
+            initial={{ opacity: 0, y: 24, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-6 relative z-20"
+          >
+            <div
+              onMouseEnter={() => setIsPaused(true)}
+              onMouseLeave={() => setIsPaused(false)}
+              className="overflow-hidden rounded-3xl border border-white/60 bg-white shadow-2xl text-ink"
+            >
+              {/* Illustration Stage */}
+              <div className="relative h-64 sm:h-80 bg-[#EEF4F2] overflow-hidden">
+                <AnimatePresence mode="wait">
+                  <motion.img
+                    key={activeSlide.id}
+                    src={activeSlide.image}
+                    alt={activeSlide.title}
+                    initial={{ opacity: 0, x: 44, scale: 0.98 }}
+                    animate={{ opacity: 1, x: 0, scale: 1 }}
+                    exit={{ opacity: 0, x: -44, scale: 0.98 }}
+                    transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                    className="h-full w-full object-cover"
+                  />
+                </AnimatePresence>
+
+                {/* Top Badge & Controls */}
+                <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00383C]/85 px-3 py-1 font-body text-[11px] font-semibold text-white backdrop-blur-xs">
+                    <Sparkles size={12} className="text-[#E07A5F]" />
+                    {activeSlide.highlight}
+                  </span>
+
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setIsPaused((p) => !p)}
+                      aria-label={isPaused ? "Play slideshow" : "Pause slideshow"}
+                      className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#00383C] shadow-sm transition-colors hover:bg-white"
+                    >
+                      {isPaused ? <Play size={13} /> : <Pause size={13} />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={goPrev}
+                      aria-label="Previous slide"
+                      className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#00383C] shadow-sm transition-colors hover:bg-white"
+                    >
+                      <ChevronLeft size={15} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={goNext}
+                      aria-label="Next slide"
+                      className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#00383C] shadow-sm transition-colors hover:bg-white"
+                    >
+                      <ChevronRight size={15} />
+                    </button>
+                  </div>
                 </div>
-                <GlucoseWave className="w-full h-12" strokeColor="#006766" fillColor="#006766" fillOpacity="0.1" gridColor="#E2E8F0" />
+              </div>
+
+              {/* Caption + Interactive Slide Selector Pills */}
+              <div className="p-5 sm:p-6">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeSlide.id}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.28 }}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="rounded-full bg-primary-light px-2.5 py-0.5 font-body text-[11px] font-bold text-primary">
+                        {activeSlide.badge}
+                      </span>
+                      <span className="font-mono text-[11px] text-muted">
+                        0{activeIndex + 1} / 0{HERO_SLIDES.length}
+                      </span>
+                    </div>
+                    <h2 className="mt-2 font-display text-lg font-extrabold text-ink">
+                      {activeSlide.title}
+                    </h2>
+                    <p className="mt-1 font-body text-xs leading-relaxed text-muted">
+                      {activeSlide.description}
+                    </p>
+                  </motion.div>
+                </AnimatePresence>
+
+                {/* Cyclic Progress Selectors */}
+                <div className="mt-4 grid grid-cols-3 gap-2">
+                  {HERO_SLIDES.map((slide, idx) => {
+                    const isActive = idx === activeIndex;
+                    return (
+                      <button
+                        key={slide.id}
+                        type="button"
+                        onClick={() => setActiveIndex(idx)}
+                        className={`rounded-xl border px-2.5 py-2 text-left transition-all ${
+                          isActive
+                            ? "border-primary bg-primary-light/60"
+                            : "border-border bg-bg/60 hover:bg-bg"
+                        }`}
+                      >
+                        <p className={`truncate font-display text-[11px] font-bold ${isActive ? "text-primary" : "text-muted"}`}>
+                          {slide.badge}
+                        </p>
+                        <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-primary/15">
+                          {isActive && (
+                            <motion.div
+                              key={`${slide.id}-${isPaused}`}
+                              initial={{ width: "0%" }}
+                              animate={{ width: isPaused ? "35%" : "100%" }}
+                              transition={{ duration: isPaused ? 0.2 : 2.8, ease: "linear" }}
+                              className="h-full rounded-full bg-primary"
+                            />
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           </motion.div>
@@ -380,167 +478,12 @@ function Hero() {
 
 function StatsSection() {
   return (
-    <section className="relative z-10 mx-auto max-w-6xl px-6 pt-16 pb-10">
+    <section className="relative z-10 mx-auto max-w-6xl px-6 pt-12 pb-10">
       <div className="grid grid-cols-2 gap-8 rounded-card border border-border bg-surface p-8 shadow-card sm:grid-cols-4">
         {STATS.map((stat) => (
           <AnimatedStat key={stat.label} {...stat} />
         ))}
       </div>
-    </section>
-  );
-}
-
-function InteractiveCareShowcase() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-
-  // Auto-advance every 2.8 seconds in a continuous cyclic loop
-  useEffect(() => {
-    if (isPaused) return;
-    const timer = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 2800);
-    return () => clearInterval(timer);
-  }, [isPaused]);
-
-  const activeSlide = HERO_SLIDES[activeIndex];
-
-  const goPrev = () => {
-    setActiveIndex((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
-  };
-
-  const goNext = () => {
-    setActiveIndex((prev) => (prev + 1) % HERO_SLIDES.length);
-  };
-
-  return (
-    <section className="mx-auto max-w-6xl px-6 py-12 lg:py-16">
-      <Reveal>
-        <div
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-          className="overflow-hidden rounded-3xl border border-border bg-surface shadow-card"
-        >
-          <div className="grid grid-cols-1 items-center lg:grid-cols-12">
-            {/* Left: Animated Cartoonish Illustration Stage */}
-            <div className="relative h-72 sm:h-96 lg:col-span-7 lg:h-[420px] bg-[#EEF4F2] overflow-hidden">
-              <AnimatePresence mode="wait">
-                <motion.img
-                  key={activeSlide.id}
-                  src={activeSlide.image}
-                  alt={activeSlide.title}
-                  initial={{ opacity: 0, x: 48, scale: 0.98 }}
-                  animate={{ opacity: 1, x: 0, scale: 1 }}
-                  exit={{ opacity: 0, x: -48, scale: 0.98 }}
-                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                  className="h-full w-full object-cover"
-                />
-              </AnimatePresence>
-
-              {/* Floating Controls Overlay */}
-              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00383C]/85 px-3 py-1 font-body text-[11px] font-semibold text-white backdrop-blur-xs">
-                  <Sparkles size={12} className="text-[#E07A5F]" />
-                  {activeSlide.highlight}
-                </span>
-
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setIsPaused((p) => !p)}
-                    aria-label={isPaused ? "Play slideshow" : "Pause slideshow"}
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#00383C] shadow-sm transition-colors hover:bg-white"
-                  >
-                    {isPaused ? <Play size={13} /> : <Pause size={13} />}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={goPrev}
-                    aria-label="Previous slide"
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#00383C] shadow-sm transition-colors hover:bg-white"
-                  >
-                    <ChevronLeft size={15} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={goNext}
-                    aria-label="Next slide"
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#00383C] shadow-sm transition-colors hover:bg-white"
-                  >
-                    <ChevronRight size={15} />
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Right: Interactive Slide Selector & Details */}
-            <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-5 lg:p-10">
-              <div>
-                <p className="inline-flex items-center gap-1.5 rounded-full bg-primary-light px-3 py-1 font-body text-xs font-bold text-primary">
-                  {activeSlide.badge}
-                </p>
-
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activeSlide.id}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.3 }}
-                    className="mt-4"
-                  >
-                    <h2 className="font-display text-2xl font-extrabold text-ink sm:text-3xl">
-                      {activeSlide.title}
-                    </h2>
-                    <p className="mt-3 font-body text-sm leading-relaxed text-muted">
-                      {activeSlide.description}
-                    </p>
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-
-              {/* Interactive Slide Tabs + Cyclic Progress Bar */}
-              <div className="mt-8 space-y-2.5">
-                {HERO_SLIDES.map((slide, idx) => {
-                  const isActive = idx === activeIndex;
-                  return (
-                    <button
-                      key={slide.id}
-                      type="button"
-                      onClick={() => setActiveIndex(idx)}
-                      className={`w-full rounded-xl border p-3 text-left transition-all ${
-                        isActive
-                          ? "border-primary bg-primary-light/60 shadow-xs"
-                          : "border-border bg-bg/50 hover:bg-bg"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className={`font-display text-xs font-bold ${isActive ? "text-primary" : "text-ink"}`}>
-                          0{idx + 1}. {slide.badge}
-                        </span>
-                        <span className="font-mono text-[10px] text-muted">
-                          {isActive ? (isPaused ? "Paused" : "Live") : "View"}
-                        </span>
-                      </div>
-                      {isActive && (
-                        <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-primary/15">
-                          <motion.div
-                            key={`${slide.id}-${isPaused}`}
-                            initial={{ width: "0%" }}
-                            animate={{ width: isPaused ? "35%" : "100%" }}
-                            transition={{ duration: isPaused ? 0.2 : 2.8, ease: "linear" }}
-                            className="h-full rounded-full bg-primary"
-                          />
-                        </div>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </div>
-      </Reveal>
     </section>
   );
 }
