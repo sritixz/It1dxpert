@@ -9,12 +9,11 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity, ClipboardList, LineChart, Pill, Award, Users,
   ShieldCheck, Building2, ArrowRight, Flame, Menu, X, CheckCircle2,
-  Stethoscope, Calendar, Clock, Play, Pause, Mail, Phone, MapPin,
-  ChevronLeft, ChevronRight, Sparkles,
+  Stethoscope, Play, Pause, Mail, Phone, MapPin,
+  ChevronLeft, ChevronRight, Sparkles, Star, HeartPulse, Clock,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { HOME_PATH_BY_ROLE } from "../../config/navConfig.js";
-import { GlucoseWave } from "../../assets/GlucoseWave.jsx";
 import heroSlide1 from "../../assets/hero-slide-1.jpg";
 import heroSlide2 from "../../assets/hero-slide-2.jpg";
 import heroSlide3 from "../../assets/hero-slide-3.jpg";
@@ -52,36 +51,78 @@ const HERO_SLIDES = [
   },
 ];
 
+const HIGHLIGHT_PILLARS = [
+  {
+    icon: ClipboardList,
+    title: "Daily Logging",
+    subtitle: "Glucose, insulin, meals & activity logged in seconds.",
+    bgClass: "bg-[#D9EFEA]",
+    iconBg: "bg-[#006766] text-white",
+    borderHover: "hover:border-[#006766]/40",
+    link: "/register",
+  },
+  {
+    icon: HeartPulse,
+    title: "24/7 Care Sync",
+    subtitle: "Real-time doctor alerts & 70–180 mg/dL target monitoring.",
+    bgClass: "bg-[#FDF0DB]",
+    iconBg: "bg-[#C2831F] text-white",
+    borderHover: "hover:border-[#C2831F]/40",
+    link: "/login",
+  },
+  {
+    icon: Sparkles,
+    title: "CareAI & Streaks",
+    subtitle: "AI carb estimation, medication adherence & daily badges.",
+    bgClass: "bg-[#E7F5DC]",
+    iconBg: "bg-[#2F9E6E] text-white",
+    borderHover: "hover:border-[#2F9E6E]/40",
+    link: "/register",
+  },
+];
+
 const FEATURES = [
   {
     icon: ClipboardList,
+    category: "Patients",
     title: "Daily logging, made simple",
     body: "Glucose, insulin, meals, and activity — logged in seconds, organized into one daily view.",
+    tone: "bg-[#E4F2F0] text-[#006766]",
   },
   {
     icon: LineChart,
+    category: "Patients",
     title: "Glucose trends & insights",
     body: "Time-in-range, averages, and standard clinical metrics like GMI, tracked over 7, 14, 30, or 90 days.",
+    tone: "bg-[#FDF0DB] text-[#C2831F]",
   },
   {
     icon: Pill,
+    category: "Patients",
     title: "Medications & adherence",
     body: "Schedules, reminders, and an adherence score that shows exactly how consistent the week has been.",
+    tone: "bg-[#E7F6EF] text-[#2F9E6E]",
   },
   {
     icon: ShieldCheck,
+    category: "Safety & AI",
     title: "Rule-based alerts",
     body: "Out-of-range readings are flagged immediately using fixed clinical thresholds — a monitoring tool, not a diagnosis.",
+    tone: "bg-[#FBEEE9] text-[#E07A5F]",
   },
   {
     icon: Award,
+    category: "Safety & AI",
     title: "Streaks & badges",
     body: "Daily logging is rewarded for consistency and completeness, not volume — built to support real adherence.",
+    tone: "bg-[#FDF0DB] text-[#C2831F]",
   },
   {
     icon: Users,
+    category: "Care Teams",
     title: "Built for care teams",
     body: "Doctors see their assigned patients' trends and alerts in one dashboard, scoped to their own hospital.",
+    tone: "bg-[#E4F2F0] text-[#006766]",
   },
 ];
 
@@ -91,18 +132,27 @@ const STEPS = [
     title: "Log",
     body: "Record glucose, insulin, meals, and activity throughout the day.",
     icon: ClipboardList,
+    previewTitle: "Fast Daily Capture",
+    previewText: "Log blood glucose, meal carbs, insulin doses, and exercise in under 15 seconds — or scan lab sheets with CareAI.",
+    bullets: ["Pre & post-meal glucose context", "Rapid & basal insulin tracking", "AI-assisted meal carb lookup"],
   },
   {
     step: "02",
     title: "Track",
     body: "See trends, streaks, and adherence build up automatically over time.",
     icon: LineChart,
+    previewTitle: "Clinical-Grade Trends",
+    previewText: "Automatic 70–180 mg/dL time-in-range calculation, GMI estimates, and consistency streaks that keep you motivated.",
+    bullets: ["7 / 14 / 30 / 90-day trend views", "70–180 mg/dL target band", "7-day PDF clinical reports"],
   },
   {
     step: "03",
     title: "Share",
     body: "Your care team sees the same data, in real time, between visits.",
     icon: Users,
+    previewTitle: "Endocrinology Care Team",
+    previewText: "Developed with clinical guidance from PGI Chandigarh endocrinologists to optimize glucose time-in-range and adherence.",
+    bullets: ["24/7 Out-of-range Threshold Alerts", "70–180 mg/dL Target Monitoring", "Multi-Tenant Hospital Data Scoping"],
   },
 ];
 
@@ -116,14 +166,45 @@ const STATS = [
 export function LandingPage() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-bg">
+      <TopUtilityBar />
       <Navbar />
       <Hero />
-      <StatsSection />
       <TrustBar />
+      <ThreePillarsSection />
       <ServicesSection />
+      <StatsSection />
       <WhyChooseUsSection />
       <ForHospitals />
       <Footer />
+    </div>
+  );
+}
+
+function TopUtilityBar() {
+  return (
+    <div className="hidden border-b border-border bg-[#F4F7F6] text-muted sm:block">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-2 font-body text-xs">
+        <div className="flex items-center gap-5">
+          <span className="inline-flex items-center gap-1.5">
+            <Clock size={12} className="text-primary" />
+            24/7 Glycemic Monitoring &amp; Alerts
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <MapPin size={12} className="text-primary" />
+            PGI Chandigarh Collaboration
+          </span>
+        </div>
+        <div className="flex items-center gap-4">
+          <a href="mailto:support@t1dcare.org" className="inline-flex items-center gap-1.5 hover:text-primary transition-colors">
+            <Mail size={12} className="text-primary" />
+            support@t1dcare.org
+          </a>
+          <span className="inline-flex items-center gap-1.5">
+            <Phone size={12} className="text-primary" />
+            +91 (172) 275-6000
+          </span>
+        </div>
+      </div>
     </div>
   );
 }
@@ -153,7 +234,7 @@ function Navbar() {
           : "bg-white text-ink"
       }`}
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3.5">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-white shadow-xs">
             <Activity size={18} />
@@ -244,8 +325,12 @@ function Hero() {
   const goNext = () => setActiveIndex((prev) => (prev + 1) % HERO_SLIDES.length);
 
   return (
-    <section className="relative bg-[#E4F2F0] text-[#00383C] pt-10 pb-20 lg:pt-14 lg:pb-24 overflow-hidden">
+    <section className="relative bg-gradient-to-br from-[#FBFDFC] via-[#F4F7F6] to-[#E4F2F0] text-ink pt-10 pb-16 lg:pt-14 lg:pb-20 overflow-hidden">
       <BackgroundBlobs />
+
+      {/* Subtle Careold-inspired decorative circle accents */}
+      <div className="pointer-events-none absolute -right-24 top-12 h-72 w-72 rounded-full bg-[#FDF0DB]/70 blur-2xl" />
+      <div className="pointer-events-none absolute left-1/3 bottom-0 h-56 w-56 rounded-full bg-[#D9EFEA]/70 blur-2xl" />
 
       <div className="relative mx-auto max-w-6xl px-6">
         <div className="grid items-center gap-10 lg:grid-cols-12">
@@ -260,18 +345,18 @@ function Hero() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1, duration: 0.5 }}
-              className="mb-4 inline-flex items-center gap-2 rounded-full bg-[#00383C]/10 px-3.5 py-1 font-body text-xs font-bold text-[#00383C] backdrop-blur-xs border border-[#00383C]/15"
+              className="mb-4 inline-flex items-center gap-2 rounded-full bg-[#E4F2F0] px-3.5 py-1 font-body text-xs font-bold text-primary border border-primary/15"
             >
-              <span className="h-2 w-2 rounded-full bg-[#006766] animate-pulse" />
+              <span className="h-2 w-2 rounded-full bg-primary animate-pulse" />
               Type 1 Diabetes Management
             </motion.p>
 
-            <h1 className="font-display text-4xl font-extrabold leading-[1.15] text-[#00383C] lg:text-5xl tracking-tight">
-              Every reading,
+            <h1 className="font-display text-4xl font-extrabold leading-[1.12] text-[#00383C] lg:text-5xl tracking-tight">
+              Creating Confidence
               <br />
-              in one{" "}
-              <span className="relative inline-block text-[#006766]">
-                steady view
+              In{" "}
+              <span className="relative inline-block text-primary">
+                Daily T1D Care
                 <svg
                   className="absolute -bottom-1 left-0 w-full"
                   viewBox="0 0 200 12"
@@ -280,20 +365,19 @@ function Hero() {
                 >
                   <motion.path
                     d="M2 8 C 50 2, 150 2, 198 8"
-                    stroke="#006766"
+                    stroke="#E07A5F"
                     strokeWidth="4"
                     strokeLinecap="round"
                     fill="none"
                     initial={{ pathLength: 0 }}
                     animate={{ pathLength: 1 }}
-                    transition={{ delay: 0.9, duration: 0.8, ease: "easeInOut" }}
+                    transition={{ delay: 0.8, duration: 0.8, ease: "easeInOut" }}
                   />
                 </svg>
               </span>
-              .
             </h1>
 
-            <p className="mt-5 max-w-lg font-body text-base font-medium leading-relaxed text-[#002B2E]/80">
+            <p className="mt-5 max-w-lg font-body text-base font-medium leading-relaxed text-muted">
               DiabetesCare helps Type 1 patients log glucose, insulin, meals, and activity daily —
               and gives care teams the full picture between visits, not just at appointments.
             </p>
@@ -301,29 +385,51 @@ function Hero() {
             <div className="mt-7 flex flex-wrap items-center gap-3.5">
               <Link
                 to="/register"
-                className="group inline-flex items-center gap-2 rounded-xl bg-[#00383C] px-6 py-3.5 font-display text-sm font-bold text-white transition-all hover:bg-[#002B2E] hover:shadow-lg shadow-md"
+                className="group inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3.5 font-display text-sm font-bold text-white transition-all hover:bg-primary-dark hover:shadow-lg shadow-md"
               >
-                Create your account
+                Get Started
                 <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
               </Link>
               <a
                 href="#hospitals"
-                className="inline-flex items-center gap-2 rounded-xl border border-[#00383C]/30 bg-white/80 px-6 py-3.5 font-display text-sm font-bold text-[#00383C] transition-all hover:bg-white hover:border-[#00383C] shadow-xs"
+                className="inline-flex items-center gap-2 rounded-xl border border-border bg-white px-6 py-3.5 font-display text-sm font-bold text-ink transition-all hover:border-primary hover:text-primary shadow-xs"
               >
-                For hospitals & clinics
+                For hospitals &amp; clinics
               </a>
             </div>
 
-            {/* Compact Interactive Portal Role Switcher */}
-            <div className="mt-7 max-w-md rounded-2xl border border-[#00383C]/10 bg-white/80 p-3.5 shadow-sm backdrop-blur-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+            {/* Careold-style Rating + Interactive Portal Switcher Strip */}
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between max-w-lg rounded-2xl border border-border bg-white/90 p-3.5 shadow-xs backdrop-blur-xs">
+              <div className="flex items-center gap-2.5">
+                <div className="flex -space-x-2">
+                  {["A", "R", "S"].map((initial, idx) => (
+                    <span
+                      key={initial}
+                      className={`flex h-7 w-7 items-center justify-center rounded-full border-2 border-white font-display text-[10px] font-bold text-white ${
+                        idx === 0 ? "bg-[#006766]" : idx === 1 ? "bg-[#E07A5F]" : "bg-[#2F9E6E]"
+                      }`}
+                    >
+                      {initial}
+                    </span>
+                  ))}
+                </div>
+                <div>
+                  <div className="flex items-center gap-1 text-[#C2831F]">
+                    <Star size={12} className="fill-[#C2831F]" />
+                    <span className="font-display text-xs font-extrabold text-ink">4.9/5</span>
+                  </div>
+                  <p className="font-body text-[10px] text-muted">PGI Endocrinology Co-Design</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
                 <div className="flex items-center gap-1 rounded-xl bg-surfaceInset p-1 border border-border">
                   {["Patient", "Doctor", "Admin"].map((role) => (
                     <button
                       key={role}
                       type="button"
                       onClick={() => setSelectedRole(role)}
-                      className={`rounded-lg px-3 py-1 font-body text-xs font-semibold transition-all ${
+                      className={`rounded-lg px-2.5 py-1 font-body text-[11px] font-semibold transition-all ${
                         selectedRole === role
                           ? "bg-[#00383C] text-white shadow-xs"
                           : "text-muted hover:text-ink"
@@ -336,9 +442,11 @@ function Hero() {
 
                 <Link
                   to={selectedRole === "Patient" ? "/register" : "/login"}
-                  className="inline-flex items-center gap-1.5 font-display text-xs font-bold text-primary hover:underline"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-white hover:bg-primary-dark transition-colors"
+                  title={`Open ${selectedRole} Portal`}
+                  aria-label={`Open ${selectedRole} Portal`}
                 >
-                  Open {selectedRole} Portal <ArrowRight size={13} />
+                  <ArrowRight size={13} />
                 </Link>
               </div>
             </div>
@@ -351,10 +459,18 @@ function Hero() {
             transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-6 relative z-20"
           >
+            {/* Floating circular editorial stamp (Careold motif) */}
+            <div className="pointer-events-none absolute -left-5 -top-5 z-30 hidden sm:flex h-20 w-20 flex-col items-center justify-center rounded-full border-4 border-white bg-[#D9EFEA] text-center shadow-md">
+              <span className="font-display text-sm font-black text-[#00383C] leading-none">24/7</span>
+              <span className="font-body text-[9px] font-bold uppercase tracking-wider text-primary mt-0.5">
+                T1D Care
+              </span>
+            </div>
+
             <div
               onMouseEnter={() => setIsPaused(true)}
               onMouseLeave={() => setIsPaused(false)}
-              className="overflow-hidden rounded-3xl border border-white/60 bg-white shadow-2xl text-ink"
+              className="overflow-hidden rounded-3xl border border-border bg-white shadow-float text-ink"
             >
               {/* Illustration Stage */}
               <div className="relative h-64 sm:h-80 bg-[#EEF4F2] overflow-hidden">
@@ -372,8 +488,8 @@ function Hero() {
                 </AnimatePresence>
 
                 {/* Top Badge & Controls */}
-                <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00383C]/85 px-3 py-1 font-body text-[11px] font-semibold text-white backdrop-blur-xs">
+                <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-end sm:justify-between">
+                  <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#00383C]/85 px-3 py-1 font-body text-[11px] font-semibold text-white backdrop-blur-xs ml-14">
                     <Sparkles size={12} className="text-[#E07A5F]" />
                     {activeSlide.highlight}
                   </span>
@@ -476,29 +592,16 @@ function Hero() {
   );
 }
 
-function StatsSection() {
-  return (
-    <section className="relative z-10 mx-auto max-w-6xl px-6 pt-12 pb-10">
-      <div className="grid grid-cols-2 gap-8 rounded-card border border-border bg-surface p-8 shadow-card sm:grid-cols-4">
-        {STATS.map((stat) => (
-          <AnimatedStat key={stat.label} {...stat} />
-        ))}
-      </div>
-    </section>
-  );
-}
-
 function TrustBar() {
   return (
-    <section className="border-y border-border bg-surface py-8">
+    <section className="border-y border-border bg-white py-6">
       <Reveal>
-        <div className="mx-auto max-w-6xl px-6 flex flex-col md:flex-row items-center justify-between gap-6">
-          <p className="font-body text-sm text-muted text-center md:text-left max-w-md">
-            Built in collaboration with <span className="font-bold text-ink">PGI Chandigarh</span> —
-            developed with clinical input from an endocrinology team, not by patients alone.
+        <div className="mx-auto max-w-6xl px-6 flex flex-col md:flex-row items-center justify-between gap-4">
+          <p className="font-body text-xs text-muted text-center md:text-left">
+            Clinical co-design &amp; ecosystem compatibility:
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-8 opacity-70 grayscale hover:grayscale-0 transition-all">
-            <span className="font-display text-sm font-extrabold tracking-wider text-ink/70">PGI CHANDIGARH</span>
+          <div className="flex flex-wrap items-center justify-center gap-8 sm:gap-12 opacity-75">
+            <span className="font-display text-sm font-extrabold tracking-wider text-ink/80">PGI CHANDIGARH</span>
             <span className="font-display text-sm font-bold tracking-wider text-ink/70">DEXCOM</span>
             <span className="font-display text-sm font-bold tracking-wider text-ink/70">ABBOTT</span>
             <span className="font-display text-sm font-bold tracking-wider text-ink/70">ROCHE</span>
@@ -509,33 +612,83 @@ function TrustBar() {
   );
 }
 
-function ServicesSection() {
+function ThreePillarsSection() {
   return (
-    <section id="features" className="mx-auto max-w-6xl px-6 py-20">
-      {/* Top Section Header with Right-aligned Action */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
-        <Reveal className="max-w-lg">
-          <p className="mb-2 font-body text-xs font-semibold uppercase tracking-wide text-primary">Our Special Services</p>
-          <h2 className="font-display text-3xl font-bold text-ink">Everything logged, nothing guessed</h2>
-        </Reveal>
-        <Reveal>
-          <a
-            href="#hospitals"
-            className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary-light px-4 py-2 font-display text-xs font-bold text-primary hover:bg-primary hover:text-white transition-all"
-          >
-            See All Services <ArrowRight size={14} />
-          </a>
-        </Reveal>
-      </div>
-
-      {/* 3-Column Feature Cards Grid matching image layout */}
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {FEATURES.map(({ icon: Icon, title, body }, i) => (
+    <section className="mx-auto max-w-6xl px-6 pt-14 pb-6">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        {HIGHLIGHT_PILLARS.map(({ icon: Icon, title, subtitle, bgClass, iconBg, borderHover, link }, i) => (
           <Reveal key={title} delay={i * 0.08}>
+            <Link
+              to={link}
+              className={`group flex h-full flex-col items-center rounded-2xl border border-transparent p-8 text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-md ${bgClass} ${borderHover}`}
+            >
+              <div className={`mb-4 flex h-14 w-14 items-center justify-center rounded-2xl shadow-sm transition-transform group-hover:scale-105 ${iconBg}`}>
+                <Icon size={24} />
+              </div>
+              <h3 className="font-display text-lg font-extrabold text-[#00383C]">{title}</h3>
+              <p className="mt-2 font-body text-xs leading-relaxed text-[#00383C]/80 max-w-xs">
+                {subtitle}
+              </p>
+            </Link>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function ServicesSection() {
+  const [activeCategory, setActiveCategory] = useState("All");
+  const categories = ["All", "Patients", "Care Teams", "Safety & AI"];
+
+  const filtered = activeCategory === "All"
+    ? FEATURES
+    : FEATURES.filter((f) => f.category === activeCategory);
+
+  return (
+    <section id="features" className="mx-auto max-w-6xl px-6 py-16">
+      {/* Centered Careold-style Header + Interactive Category Tabs */}
+      <Reveal className="mx-auto max-w-2xl text-center mb-10">
+        <span className="inline-block rounded-full bg-primary-light px-3.5 py-1 font-body text-xs font-bold uppercase tracking-wide text-primary">
+          Our Services
+        </span>
+        <h2 className="mt-3 font-display text-3xl font-extrabold text-ink sm:text-4xl">
+          The Services We Offer To Our Patients
+        </h2>
+        <p className="mt-2.5 font-body text-sm text-muted">
+          Everything logged, nothing guessed — built for daily patient comfort and clinical clarity.
+        </p>
+
+        <div className="mt-6 inline-flex flex-wrap justify-center gap-1.5 rounded-xl border border-border bg-white p-1.5 shadow-xs">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setActiveCategory(cat)}
+              className={`rounded-lg px-3.5 py-1.5 font-body text-xs font-semibold transition-all ${
+                activeCategory === cat
+                  ? "bg-[#00383C] text-white shadow-xs"
+                  : "text-muted hover:text-ink"
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      </Reveal>
+
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {filtered.map(({ icon: Icon, title, body, tone, category }, i) => (
+          <Reveal key={title} delay={i * 0.05}>
             <div className="group flex h-full flex-col justify-between rounded-2xl border border-border bg-surface p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary hover:shadow-md">
               <div>
-                <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-primary-light text-primary group-hover:bg-[#00383C] group-hover:text-white transition-colors">
-                  <Icon size={22} />
+                <div className="flex items-center justify-between mb-5">
+                  <div className={`flex h-12 w-12 items-center justify-center rounded-2xl transition-transform group-hover:scale-105 ${tone}`}>
+                    <Icon size={22} />
+                  </div>
+                  <span className="rounded-full bg-bg px-2.5 py-0.5 font-body text-[10px] font-semibold text-muted border border-border">
+                    {category}
+                  </span>
                 </div>
                 <h3 className="mb-2 font-display text-base font-bold text-ink group-hover:text-primary transition-colors">{title}</h3>
                 <p className="font-body text-sm leading-relaxed text-muted">{body}</p>
@@ -557,55 +710,91 @@ function ServicesSection() {
   );
 }
 
-function WhyChooseUsSection() {
+function StatsSection() {
   return (
-    <section id="how-it-works" className="bg-[#F4F7F6] py-20 border-y border-border">
+    <section className="mx-auto max-w-6xl px-6 pb-14">
+      <div className="grid grid-cols-2 gap-8 rounded-2xl border border-border bg-white p-8 shadow-card sm:grid-cols-4">
+        {STATS.map((stat) => (
+          <AnimatedStat key={stat.label} {...stat} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function WhyChooseUsSection() {
+  const [activeStep, setActiveStep] = useState(0);
+  const current = STEPS[activeStep];
+  const PreviewIcon = current.icon;
+
+  return (
+    <section id="how-it-works" className="bg-white py-20 border-y border-border">
       <div className="mx-auto max-w-6xl px-6">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-          {/* Left Doctor Illustration / Card Frame */}
+          {/* Left Interactive Preview Card */}
           <div className="lg:col-span-5">
-            <Reveal>
-              <div className="relative rounded-2xl border border-border bg-surface p-6 shadow-md overflow-hidden">
-                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#00383C] text-white mb-6">
-                  <Stethoscope size={32} />
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={current.step}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.25 }}
+                className="relative rounded-3xl border border-border bg-[#F4F7F6] p-7 shadow-md overflow-hidden"
+              >
+                <div className="flex items-center justify-between mb-5">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#00383C] text-white shadow-sm">
+                    <PreviewIcon size={26} />
+                  </div>
+                  <span className="rounded-full bg-[#D9EFEA] px-3 py-1 font-display text-xs font-bold text-[#00383C]">
+                    STEP {current.step}
+                  </span>
                 </div>
-                <h3 className="font-display text-xl font-bold text-ink mb-2">Endocrinology Care Team</h3>
-                <p className="font-body text-xs text-muted mb-4">
-                  Developed with clinical guidance from PGI Chandigarh endocrinologists to optimize glucose time-in-range and adherence.
+                <h3 className="font-display text-xl font-extrabold text-ink mb-2">{current.previewTitle}</h3>
+                <p className="font-body text-xs leading-relaxed text-muted mb-5">
+                  {current.previewText}
                 </p>
-                <div className="space-y-2 border-t border-border pt-4">
-                  <div className="flex items-center gap-2 font-body text-xs text-ink font-medium">
-                    <CheckCircle2 size={16} className="text-success" />
-                    <span>24/7 Out-of-range Threshold Alerts</span>
-                  </div>
-                  <div className="flex items-center gap-2 font-body text-xs text-ink font-medium">
-                    <CheckCircle2 size={16} className="text-success" />
-                    <span>70–180 mg/dL Target Monitoring</span>
-                  </div>
-                  <div className="flex items-center gap-2 font-body text-xs text-ink font-medium">
-                    <CheckCircle2 size={16} className="text-success" />
-                    <span>Multi-Tenant Hospital Data Scoping</span>
-                  </div>
+                <div className="space-y-2.5 border-t border-border pt-4">
+                  {current.bullets.map((bullet) => (
+                    <div key={bullet} className="flex items-center gap-2 font-body text-xs text-ink font-medium">
+                      <CheckCircle2 size={16} className="text-success shrink-0" />
+                      <span>{bullet}</span>
+                    </div>
+                  ))}
                 </div>
-              </div>
-            </Reveal>
+              </motion.div>
+            </AnimatePresence>
           </div>
 
-          {/* Right Section: Why Choose Us / 3 Step Feature Rows */}
+          {/* Right Section: Interactive 3-Step Selector */}
           <div className="lg:col-span-7">
             <Reveal className="mb-8">
               <p className="mb-2 font-body text-xs font-semibold uppercase tracking-wide text-primary">Why Choose Us</p>
-              <h2 className="font-display text-3xl font-bold text-ink mb-3">Three steps, every day</h2>
+              <h2 className="font-display text-3xl font-extrabold text-ink mb-3">Three steps, every day</h2>
               <p className="font-body text-sm text-muted">
-                DiabetesCare streamlines daily logging and gives endocrinologists actionable real-time insights between clinic visits.
+                Click any step below to see how DiabetesCare streamlines daily logging and gives endocrinologists real-time insights.
               </p>
             </Reveal>
 
-            <div className="space-y-6">
-              {STEPS.map(({ step, title, body, icon: StepIcon }, i) => (
-                <Reveal key={step} delay={i * 0.12}>
-                  <div className="flex items-start gap-4 rounded-xl border border-border bg-surface p-4.5 shadow-xs transition-all hover:border-primary">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-light text-primary font-display font-bold">
+            <div className="space-y-4">
+              {STEPS.map(({ step, title, body, icon: StepIcon }, i) => {
+                const isActive = i === activeStep;
+                return (
+                  <button
+                    key={step}
+                    type="button"
+                    onClick={() => setActiveStep(i)}
+                    className={`w-full text-left flex items-start gap-4 rounded-2xl border p-4.5 transition-all ${
+                      isActive
+                        ? "border-primary bg-[#E4F2F0]/60 shadow-sm"
+                        : "border-border bg-surface hover:border-primary/40"
+                    }`}
+                  >
+                    <div
+                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-display font-bold transition-colors ${
+                        isActive ? "bg-primary text-white" : "bg-primary-light text-primary"
+                      }`}
+                    >
                       <StepIcon size={20} />
                     </div>
                     <div>
@@ -615,9 +804,9 @@ function WhyChooseUsSection() {
                       </div>
                       <p className="mt-1 font-body text-xs leading-relaxed text-muted">{body}</p>
                     </div>
-                  </div>
-                </Reveal>
-              ))}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -630,7 +819,7 @@ function ForHospitals() {
   return (
     <section id="hospitals" className="mx-auto max-w-6xl px-6 py-20">
       <Reveal>
-        <div className="relative overflow-hidden rounded-2xl bg-[#00383C] border border-white/10 px-8 py-12 text-white lg:px-14 shadow-xl">
+        <div className="relative overflow-hidden rounded-3xl bg-[#00383C] border border-white/10 px-8 py-12 text-white lg:px-14 shadow-xl">
           <div className="relative grid items-center gap-10 lg:grid-cols-[1fr_auto]">
             <div>
               <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-white border border-white/15">
@@ -663,7 +852,6 @@ function Footer() {
   return (
     <footer className="bg-[#002B2E] text-white border-t border-white/10 pt-14 pb-8">
       <div className="mx-auto max-w-6xl px-6">
-        {/* 4-Column Layout matching healthcare reference image footer */}
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12 mb-12">
           {/* Column 1: Brand & Contact Info */}
           <div className="lg:col-span-4 space-y-4">
@@ -696,7 +884,7 @@ function Footer() {
           <div className="lg:col-span-2 space-y-3">
             <h4 className="font-display text-sm font-bold text-white">About Us</h4>
             <ul className="space-y-2 font-body text-xs text-[#A2C0C2]">
-              <li><a href="#features" className="hover:text-white transition-colors">Our Mission & Values</a></li>
+              <li><a href="#features" className="hover:text-white transition-colors">Our Mission &amp; Values</a></li>
               <li><a href="#how-it-works" className="hover:text-white transition-colors">PGI Collaboration</a></li>
               <li><a href="#hospitals" className="hover:text-white transition-colors">Hospital Scoping</a></li>
               <li><a href="#" className="hover:text-white transition-colors">Clinical Reports</a></li>
@@ -708,43 +896,33 @@ function Footer() {
             <h4 className="font-display text-sm font-bold text-white">Our Services</h4>
             <ul className="space-y-2 font-body text-xs text-[#A2C0C2]">
               <li><Link to="/register" className="hover:text-white transition-colors">Daily Glucose Logging</Link></li>
-              <li><Link to="/register" className="hover:text-white transition-colors">Insulin Adherence Score</Link></li>
-              <li><Link to="/register" className="hover:text-white transition-colors">Hypo Alert Warnings</Link></li>
-              <li><Link to="/register" className="hover:text-white transition-colors">Care Team Dashboard</Link></li>
+              <li><Link to="/login" className="hover:text-white transition-colors">Doctor Glucose Monitor</Link></li>
+              <li><Link to="/login" className="hover:text-white transition-colors">Real-time Clinical Alerts</Link></li>
+              <li><Link to="/login" className="hover:text-white transition-colors">Appointment Scheduling</Link></li>
             </ul>
           </div>
 
-          {/* Column 4: Support / Hospital Hours Table */}
+          {/* Column 4: Stay Connected */}
           <div className="lg:col-span-3 space-y-3">
-            <h4 className="font-display text-sm font-bold text-white">Hospital Time</h4>
-            <div className="space-y-2 font-body text-xs text-[#A2C0C2] rounded-xl bg-white/5 p-3.5 border border-white/10">
-              <div className="flex justify-between border-b border-white/10 pb-1.5">
-                <span>Monday - Friday</span>
-                <span className="font-mono text-white">08:00 - 20:00</span>
-              </div>
-              <div className="flex justify-between border-b border-white/10 pb-1.5">
-                <span>Saturday</span>
-                <span className="font-mono text-white">09:00 - 18:00</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Sunday</span>
-                <span className="font-mono text-white">10:00 - 16:00</span>
-              </div>
+            <h4 className="font-display text-sm font-bold text-white">Care Portals</h4>
+            <p className="font-body text-xs leading-relaxed text-[#A2C0C2]">
+              Access your patient logbook, doctor monitoring dashboard, or hospital admin console.
+            </p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <Link to="/login" className="rounded-lg bg-[#006766] px-3.5 py-2 font-display text-xs font-semibold text-white hover:bg-[#005252] transition-colors">
+                Log in
+              </Link>
+              <Link to="/register" className="rounded-lg border border-white/20 px-3.5 py-2 font-display text-xs font-semibold text-white hover:bg-white/10 transition-colors">
+                Register
+              </Link>
             </div>
           </div>
         </div>
 
-        {/* Compliance Safety Disclaimer & Copyright Bottom Bar */}
-        <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="max-w-2xl font-body text-[11px] leading-relaxed text-[#A2C0C2]/80">
-            DiabetesCare is a data logging and monitoring tool built to support communication
-            between patients and their care team. It does not provide medical advice, diagnosis,
-            or treatment recommendations. Always consult your doctor before changing any
-            medication, dose, or treatment plan.
-          </p>
-
-          <p className="font-body text-xs text-[#A2C0C2] shrink-0">
-            © {new Date().getFullYear()} DiabetesCare. Built with PGI Chandigarh.
+        <div className="border-t border-white/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 font-body text-[11px] text-[#A2C0C2]/80">
+          <p>&copy; {new Date().getFullYear()} DiabetesCare. Built for Type 1 Diabetes management.</p>
+          <p className="inline-flex items-center gap-1">
+            <Flame size={12} className="text-[#E07A5F]" /> Monitoring tool — not a substitute for emergency medical care.
           </p>
         </div>
       </div>
